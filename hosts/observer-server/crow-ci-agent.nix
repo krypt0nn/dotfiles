@@ -101,8 +101,10 @@ in {
             users.users.root.initialPassword = lib.mkIf enableSsh "crow";
 
             services.journald = {
-                storage = "volatile";
-                extraConfig = "MaxRetentionSec=3day";
+                settings.Journal = {
+                    Storage = "volatile";
+                    MaxRetentionSec = "3day";
+                };
             };
 
             systemd.tmpfiles.rules = [
