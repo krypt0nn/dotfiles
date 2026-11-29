@@ -16,9 +16,11 @@
 
     # Don't write journald logs to disk.
     # https://news.ycombinator.com/item?id=49290215
-    services.journald = {
-        storage = "volatile";
-        extraConfig = "MaxRetentionSec=1day";
+    services.journald.settings = {
+        Journal = {
+            Storage = "volatile";
+            MaxRetentionSec = "1day";
+        };
     };
 
     # Persist services folders.

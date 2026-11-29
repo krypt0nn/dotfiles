@@ -1,6 +1,6 @@
 {
     inputs = {
-        nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+        nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
         nixpkgs-unstable.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
         impermanence = {
@@ -55,7 +55,6 @@
         nixpkgs-unstable,
         impermanence,
         rust-overlay,
-        nix-craftapps,
         ...
     }@inputs:
         let

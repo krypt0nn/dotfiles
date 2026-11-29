@@ -53,7 +53,7 @@
 
     # Bump default nix's soft ulimit value
     # Source: https://github.com/NixOS/nixpkgs/issues/159964#issuecomment-1477971458
-    systemd.user.extraConfig = "DefaultLimitNOFILE=128000";
+    systemd.user.settings.Manager.DefaultLimitNOFILE = 128000;
 
     security = {
         pam = {
