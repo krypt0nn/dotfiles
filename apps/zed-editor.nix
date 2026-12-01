@@ -1,5 +1,19 @@
-{ username, pkgs-unstable, ... }:
+{ username, pkgs, pkgs-unstable, ... }:
 let
+    # nixpkgs' pi-acp hardcodes the *unsandboxed* pi from nixpkgs as the child it
+    # spawns; PI_ACP_PI_COMMAND redirects it to the nixpak-wrapped `pi` from
+    # packages/pi-agent.nix, so Zed gets the same sandbox as the terminal.
+    #
+    # The shim is needed because nixpak's launcher chdirs into $PWD (falling back
+    # to $HOME) and binds that path rw. Zed starts the agent server with the
+    # project as working directory but leaves PWD at whatever Zed itself was
+    # launched with, so without the shim the sandbox would bind $HOME and pi
+    # would run there instead of in the project.
+    piSandboxed = pkgs.writeShellScript "pi-sandboxed" ''
+        export PWD="$(command pwd -P)"
+        exec /run/current-system/sw/bin/pi "$@"
+    '';
+
     config = builtins.toJSON {
         telemetry = {
             metrics = false;
@@ -42,6 +56,16 @@ let
         edit_predictions = {
             disabled_globs = [ "**/*" ];
             provider = "none";
+        };
+
+        # Pi as a Zed External Agent over ACP. Declared here instead of being
+        # added by `zed: acp registry`, which would write to the settings file
+        # this module truncates on every boot anyway.
+        agent_servers.Pi = {
+            type = "custom";
+            command = "${pkgs-unstable.pi-acp}/bin/pi-acp";
+            args = [ ];
+            env.PI_ACP_PI_COMMAND = "${piSandboxed}";
         };
 
         lsp = {
