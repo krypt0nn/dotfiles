@@ -120,7 +120,7 @@ in {
                 backend = "docker";
 
                 containers.crow-ci-agent = {
-                    image = "codefloe.com/crowci/crow-agent:v6";
+                    image = "codefloe.com/crowci/crow-agent:v7";
                     autoStart = true;
 
                     login = {
