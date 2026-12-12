@@ -12,13 +12,11 @@
             ./rust.nix
             ./llama-cpp.nix
             ./pi-agent.nix
-            ./torlink.nix
         ];
 
         "observer-laptop" = default ++ [
             ./rust.nix
             ./pi-agent.nix
-            ./torlink.nix
         ];
 
         "observer-server" = default;
