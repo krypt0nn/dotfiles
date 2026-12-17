@@ -2,8 +2,8 @@
 let
     # HACK: use pinned launcher version before the nixpkgs PR gets merged.
     horizonNixpkgs = fetchTarball {
-        url = "https://github.com/NixOS/nixpkgs/archive/d83239b65f3225f5e3c1f368e6442120a6dda242.tar.gz";
-        sha256 = "1hr50a5hcidz20f642qhiifg94rrc1q5z9wwlgl8ql6q9d6p2v05";
+        url = "https://github.com/NixOS/nixpkgs/archive/881ab167c64296f9f8cf0efda29c8ff9204aa3fe.tar.gz";
+        sha256 = "0r0woLjC+/ih+6qvs7nSas5HBNpdkPVj7B/sa9FeaHI=";
     };
 
     horizonPkgs = import horizonNixpkgs {

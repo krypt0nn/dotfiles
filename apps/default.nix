@@ -13,20 +13,18 @@
             ./thunderbird.nix
             ./zed-editor.nix
             ./zen-browser.nix
+            ./prism-launcher.nix
+            ./horizon-launcher.nix
         ];
     in {
         "observer-pc" = desktop ++ [
             ./rnote.nix
             ./virt-manager.nix
             ./steam.nix
-            ./prism-launcher.nix
-            ./horizon-launcher.nix
             ./anime-games-launcher.nix
         ];
 
-        "observer-laptop" = desktop ++ [
-            ./horizon-launcher.nix
-        ];
+        "observer-laptop" = desktop;
 
         "observer-server" = [];
     }.${hostname};
