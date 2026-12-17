@@ -24,7 +24,9 @@
             ./anime-games-launcher.nix
         ];
 
-        "observer-laptop" = desktop;
+        "observer-laptop" = desktop ++ [
+            ./horizon-launcher.nix
+        ];
 
         "observer-server" = [];
     }.${hostname};
