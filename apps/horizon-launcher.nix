@@ -17,6 +17,27 @@ let
         inherit pkgs;
     };
 
+    # The game uses cpal over ALSA. Point ALSA's default PCM straight at
+    # PipeWire so it works even if the nested FHS environment misses the
+    # host's /etc/alsa/conf.d drop-ins.
+    asoundConf = toString (pkgs.writeText "asound.conf" ''
+        pcm_type.pipewire {
+            libs.native = ${pkgs.pipewire}/lib/alsa-lib/libasound_module_pcm_pipewire.so ;
+        }
+        pcm.!default {
+            type pipewire
+            playback_node "-1"
+            capture_node "-1"
+            hint {
+                show on
+                description "Default ALSA Output (PipeWire)";
+            }
+        }
+        ctl.!default {
+            type pipewire
+        }
+    '');
+
     # Upstream is packaged as an FHS environment: the launcher downloads prebuilt
     # Horizon clients and runs them, and those expect an FHS root. The nixpak
     # sandbox therefore wraps the FHS env from the outside (nested bubblewrap).
@@ -45,7 +66,24 @@ let
             };
 
             bubblewrap = {
-                env.HORIZON_NO_DISCORD = "1";
+                env = {
+                    HORIZON_NO_DISCORD = "1";
+
+                    # Works whether or not the nested FHS environment exposes
+                    # /etc/asound.conf: point ALSA at our config directly.
+                    ALSA_CONFIG_PATH = "${asoundConf}";
+
+                    # Upstream builds release binaries with Horizon's public Azure
+                    # app registration (the repository variable of the same name).
+                    # The nixpkgs source build has no value baked in, so supply it
+                    # at run time, where the launcher prefers it over the built-in.
+                    HORIZON_MSA_CLIENT_ID = "331e08f8-172d-43b9-835a-3108c2fcdbf3";
+
+                    # The client asks ALSA for a 1024-frame buffer, which underruns
+                    # into silence (alsa::poll POLLERR) when PipeWire's min-quantum
+                    # is 1024 or more. 2048 plays cleanly in that setup.
+                    HORIZON_AUDIO_BUFFER = "2048";
+                };
 
                 sockets = {
                     wayland = true;
@@ -56,8 +94,17 @@ let
                     "/run/udev" # gamepads
                     sloth.xdgDownloadDir # modpack and world imports
 
+                    # Without machine-id the encrypted fallback secret store cannot
+                    # be derived when the Secret Service is unavailable.
+                    "/etc/machine-id"
+
                     # Prism instances, so imports work without quitting Horizon.
                     (sloth.concat' sloth.xdgDataHome "/PrismLauncher")
+
+                    # Official launcher install: Horizon copies Minecraft's sounds
+                    # from the chosen Minecraft folder, and ~/.minecraft was
+                    # invisible in the sandbox, leaving prepared versions silent.
+                    (sloth.concat' sloth.homeDir "/.minecraft")
                 ];
 
                 bind.rw = [
