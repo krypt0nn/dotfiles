@@ -3,33 +3,22 @@
 
     programs.nixcord = {
         enable = true;
-        vesktop.enable = true;
-        discord.enable = false;
-
         user = username;
 
-        config = {
-            frameless = true;
+        discord.phoenix = {
+            enable = true;
+            clientMod = "sunbird";
+        };
 
-            plugins = {
-                anonymiseFileNames.enable = true;
-                alwaysTrust.enable = true;
-                betterGifPicker.enable = true;
-                forceOwnerCrown.enable = true;
-                showMeYourName.enable = true;
-                messageLatency.enable = true;
-                messageLogger.enable = true;
-                imageFilename.enable = true;
-                imageZoom.enable = true;
-                noUnblockToJump.enable = true;
-                silentTyping.enable = true;
-                whoReacted.enable = true;
-                validUser.enable = true;
-                serverInfo.enable = true;
-                showHiddenChannels.enable = true;
-                showHiddenThings.enable = true;
-                webScreenShareFixes.enable = true;
-            };
+        config.plugins.sunbird = {
+            anonymise-file-names.enable = true;
+            clear-urls.enable = true;
+            message-latency.enable = true;
+            message-logger.enable = true;
+            no-f1.enable = true;
+            server-details.enable = true;
+            silent-typing.enable = true;
+            show-me-your-name.enable = true;
         };
     };
 }
