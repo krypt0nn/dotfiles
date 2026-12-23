@@ -1,8 +1,27 @@
 { username, pkgs, pkgs-unstable, ... }:
 let
+    llama-cpp-src = pkgs-unstable.fetchFromGitHub {
+        owner = "ggml-org";
+        repo = "llama.cpp";
+        rev = "70138320ccbce7c21f6a59cb34c2d01f786dbbbe";
+        hash = "sha256-6cOok3Q2xOpu7Kevtdmqw0IRTfnQmoDfzhIpYgoWR3k=";
+    };
+
+    llama-cpp = (pkgs-unstable.callPackage "${llama-cpp-src}/.devops/nix/package.nix" {
+        llamaVersion = "7013832";
+        useVulkan = true;
+    }).overrideAttrs (old: {
+        NIX_ENFORCE_NO_NATIVE = "0";
+        cmakeFlags = map (flag:
+            if flag == "-DGGML_NATIVE:BOOL=FALSE"
+            then "-DGGML_NATIVE:BOOL=TRUE"
+            else flag
+        ) old.cmakeFlags;
+    });
+
     llama-cpp-wrapped = pkgs.symlinkJoin {
         name = "llama-cpp";
-        paths = [ pkgs-unstable.llama-cpp-vulkan ];
+        paths = [ llama-cpp ];
         buildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
             wrapProgram "$out/bin/llama-server" \
