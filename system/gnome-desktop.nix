@@ -19,11 +19,9 @@ in {
         crosspipe
         apostrophe
 
-        # QT apps theme compatibility
+        # QT Wayland window decorations
         qadwaitadecorations
         qadwaitadecorations-qt6
-        qgnomeplatform
-        qgnomeplatform-qt6
 
         # GNOME extensions
         gnomeExtensions.appindicator
@@ -83,4 +81,7 @@ in {
 
     # Allow chromium-based apps to run on wayland
     environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
+    # Enable Qt only for the profile plugin paths (qadwaitadecorations).
+    qt.enable = true;
 }
